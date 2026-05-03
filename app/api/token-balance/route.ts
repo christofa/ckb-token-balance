@@ -14,36 +14,32 @@ export async function GET(req: NextRequest) {
       )
     }
 
-    // Connect to public CKB testnet
     const client = new ccc.ClientPublicTestnet()
 
-    // Convert address string to lock script
     const { script: lockScript } = await ccc.Address.fromString(
       address,
       client
     )
 
-    // Build the token type script from the tokenArgs
     const tokenType = await ccc.Script.fromKnownScript(
       client,
       ccc.KnownScript.XUdt,
       tokenArgs as `0x${string}`
     )
 
-    // Find all cells belonging to this address with this token type
-    let totalBalance = 0n
+    let totalBalance = BigInt(0)
     const tokenCells: { txHash: string; amount: string }[] = []
 
-    const collector = client.findCellsByLockAndType(
-      lockScript,
-      tokenType,
-      true
-    )
+    // Find all cells with this token type
+    const collector = client.findCellsByType(tokenType, true)
 
     for await (const cell of collector) {
+      // Filter — only keep cells belonging to our address
+      if (cell.cellOutput.lock.args !== lockScript.args) continue
+      if (cell.cellOutput.lock.codeHash !== lockScript.codeHash) continue
+
       if (!cell.outputData || cell.outputData === "0x") continue
 
-      // Read amount from cell data (little-endian bytes → BigInt)
       const amount = ccc.numLeFromBytes(cell.outputData)
       totalBalance += amount
 

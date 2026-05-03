@@ -60,7 +60,7 @@ export default function TokenBalance() {
             value={address}
             onChange={e => setAddress(e.target.value)}
             className="w-full border border-gray-200 rounded-xl p-3
-                       text-sm focus:outline-none focus:ring-2
+                       text-sm text-black focus:outline-none focus:ring-2
                        focus:ring-teal-400"
           />
         </div>
@@ -75,7 +75,7 @@ export default function TokenBalance() {
             value={tokenArgs}
             onChange={e => setTokenArgs(e.target.value)}
             className="w-full border border-gray-200 rounded-xl p-3
-                       text-sm focus:outline-none focus:ring-2
+                       text-sm text-black focus:outline-none focus:ring-2
                        focus:ring-teal-400"
           />
         </div>
